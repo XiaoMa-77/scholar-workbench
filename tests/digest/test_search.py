@@ -162,3 +162,21 @@ def test_search_all_tolerates_single_source_failure(monkeypatch):
                             (_ for _ in ()).throw(OSError("oa down")))
     with pytest.raises(OSError, match="全部检索来源失败"):
         search_all("robot", [], limit=10, source="all")
+
+
+def test_merge_sources_preserves_distinct_non_latin_titles():
+    first = _arxiv_paper(title="自动驾驶")
+    second = _oa_paper("机器人导航")
+    assert _merge_sources([first, second]) == [first, second]
+    assert first.citations is None
+    assert _merge_sources([first, _oa_paper("自动 驾驶！")]) == [first]
+
+
+def test_empty_normalized_titles_are_never_identity_keys():
+    assert len(_merge_sources([_arxiv_paper(title="..."), _oa_paper("?!")])) == 2
+
+
+def test_arxiv_doi_matching_ignores_case_and_version():
+    paper = _arxiv_paper("2610.12345v2")
+    twin = _oa_paper("Updated title", doi="10.48550/arXiv.2610.12345v1")
+    assert _merge_sources([paper, twin]) == [paper]

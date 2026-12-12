@@ -77,14 +77,18 @@ def search_papers(
 
 def _normalize_title(title: str) -> str:
     """标题归一化（小写、去非字母数字）用于跨来源去重比对。"""
-    return re.sub(r"[^a-z0-9]+", "", (title or "").lower())
+    return "".join(c for c in (title or "").casefold() if c.isalnum())
+
+
+def _versionless_id(identifier: str) -> str:
+    return re.sub(r"v[0-9]+$", "", identifier.casefold())
 
 
 def _arxiv_id_of(paper: Paper) -> str:
     """去版本号的 arXiv 编号；非 arXiv 来源返回空串。"""
     if paper.source != "arxiv" or not paper.arxiv_id:
         return ""
-    return paper.arxiv_id.rsplit("v", 1)[0] if paper.arxiv_id[-1].isdigit() else paper.arxiv_id
+    return _versionless_id(paper.arxiv_id)
 
 
 def _merge_sources(papers: list[Paper]) -> list[Paper]:
@@ -94,12 +98,14 @@ def _merge_sources(papers: list[Paper]) -> list[Paper]:
     把它的引用数 / venue 补给 arXiv 记录后丢弃，保留信息更全的一条。
     """
     by_id = {_arxiv_id_of(p): p for p in papers if p.source == "arxiv" and p.arxiv_id}
-    by_title = {_normalize_title(p.title): p for p in papers if p.source == "arxiv"}
+    by_title = {key: p for p in papers
+                if p.source == "arxiv" and (key := _normalize_title(p.title))}
     merged: list[Paper] = []
     for paper in papers:
         if paper.source == "openalex":
-            doi_id = paper.doi.rsplit("10.48550/arxiv.", 1)[-1] \
-                if paper.doi.startswith("10.48550/arxiv.") else ""
+            doi = (paper.doi or "").casefold().removeprefix("https://doi.org/")
+            prefix = "10.48550/arxiv."
+            doi_id = _versionless_id(doi[len(prefix):]) if doi.startswith(prefix) else ""
             twin = by_id.get(doi_id) or by_title.get(_normalize_title(paper.title))
             if twin is not None:
                 if twin.citations is None and paper.citations is not None:
