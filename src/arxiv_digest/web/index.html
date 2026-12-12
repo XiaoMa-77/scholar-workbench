@@ -2,23 +2,21 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scholar Workbench</title>
 <style>
   :root {
     --bg: #f6f7f9; --card: #ffffff; --ink: #16181d; --ink-2: #5c6470;
-    --line: #e6e8ec; --accent: #4f46e5; --accent-2: #7c3aed;
-    --accent-soft: #eef0fe; --good: #0f9d58; --warn: #b45309;
+    --line: #e6e8ec; --accent: #11655e; --accent-2: #0b514b;
+    --accent-soft: #e3f3ef; --good: #0f9d58; --warn: #b45309;
     --shadow: 0 1px 2px rgba(20,22,26,.05), 0 8px 28px rgba(20,22,26,.07);
     --radius: 14px;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { height:100%; }
   body {
-    font-family:-apple-system,"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;
-    background:
-      radial-gradient(1200px 500px at 85% -10%, #ede9fe55, transparent 60%),
-      radial-gradient(900px 400px at -10% 0%, #e0e7ff55, transparent 55%),
-      var(--bg);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+    max-width:1360px; margin:auto; background:var(--bg);
     color:var(--ink); font-size:14px; padding:28px 34px 40px;
   }
   ::-webkit-scrollbar { width:10px; height:10px; }
@@ -228,6 +226,60 @@
     pointer-events:none; max-width:80vw;
   }
   #toast.show { transform:translate(-50%, 0); opacity:1; }
+  /* Research results need a legible reading column at every window size. */
+  .brand h1 { font: bold 25px/1.2 Georgia, serif; letter-spacing:-.6px; }
+  .brand p { margin-top:5px; font-size:13px; }
+  .logo, .btn-primary { background:var(--accent); box-shadow:none; border-radius:8px; }
+  .logo { font: bold 26px Georgia, serif; }
+  .sources, .toolbar { flex-wrap:wrap; }
+  .sources > *, .toolbar > * { white-space:nowrap; }
+  .src, .chip, .btn-ghost, select { font-size:13px; }
+  .search-card, .paper { border-radius:10px; box-shadow:0 2px 5px #1d303806; }
+  .query-wrap { min-width:0; }
+  .hint { color:var(--ink-2); font-size:13px; }
+  summary { cursor:pointer; width:fit-content; }
+  .rank { color:#627587; font-size:16px; }
+  .title { font: bold 18px/1.4 Georgia, "Microsoft YaHei UI", serif; }
+  .meta { font-size:13px; }
+  .metric .name, .metric .cite-note { font-size:12px; color:var(--ink-2); }
+  .metric .num { font-variant-numeric:tabular-nums; font-size:17px; }
+  .paper { padding:20px; }
+  .paper:hover { transform:none; border-color:#8ab3ad; }
+  button:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (max-width:1050px) {
+    header { flex-wrap:wrap; gap:12px; }
+    .toolbar .stats { flex-basis:100%; white-space:normal; }
+    .toolbar .grow { display:none; }
+  }
+  @media (max-width:720px) {
+    body { padding:19px 14px; }
+    .brand h1 { font-size:22px; }
+    .brand p, .filters .flabel, .rank { display:none; }
+    header { margin-bottom:15px; }
+    .sources { gap:5px; }
+    .src { font-size:12px; padding:6px 8px; }
+    .search-card, .paper { padding:14px; }
+    .inputrow { gap:7px; }
+    .btn-primary { padding:0 15px; }
+    .filters, .toolbar { gap:8px; }
+    .filters select { max-width:100%; }
+    #cats { flex-basis:100%; }
+    .toolbar { margin:16px 0; }
+    .toolbar button { padding:8px; }
+    .paper { flex-direction:column; gap:12px; }
+    .main, .side { width:100%; }
+    .main, .meta span, .modal { overflow-wrap:anywhere; }
+    .title { font-size:17px; }
+    .side { justify-content:flex-start; gap:24px; }
+    .metric { flex:1; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .overlay { padding:10px; }
+    .modal { padding:18px; max-width:100%; }
+    .actions { flex-wrap:wrap; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -250,9 +302,9 @@
     <div class="inputrow">
       <div class="query-wrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="query" placeholder="输入关键词（多个词取交集）或研究方向描述，如：vision-language navigation 具身智能" spellcheck="false">
+        <input id="query" aria-label="检索关键词" placeholder="输入论文关键词或研究方向" spellcheck="false">
       </div>
-      <button class="btn-primary" id="go"><span class="spinner"></span><span class="label">检 索</span></button>
+      <button class="btn-primary" id="go"><span class="spinner"></span><span class="label">检索</span></button>
     </div>
     <div class="filters">
       <span class="flabel">来源</span>
@@ -261,7 +313,7 @@
         <option value="openalex">期刊与会议（OpenAlex）</option>
         <option value="arxiv">仅 arXiv 预印本</option>
       </select>
-      <button class="chip" id="venuef" type="button" title="只保留正式发表在顶刊/顶会的论文（作用于期刊会议来源）">🏆 仅顶刊顶会</button>
+      <button class="chip" id="venuef" type="button" title="只保留正式发表在顶刊/顶会的论文（作用于期刊会议来源）">仅顶刊顶会</button>
       <span class="flabel" style="margin-left:6px">分类</span>
       <div id="cats" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       <span class="flabel" style="margin-left:6px">数量</span>
@@ -271,13 +323,13 @@
         <option value="0" selected>不限</option><option value="7">近一周</option>
         <option value="30">近一月</option><option value="90">近三月</option><option value="365">近一年</option>
       </select>
-      <div class="llm-chip"><button class="chip" id="llm" type="button" title="配置 LLM_API_KEY 后可用：相关性 0-10 精排 + 摘要中译">✨ LLM 精排</button></div>
+      <div class="llm-chip"><button class="chip" id="llm" type="button" title="配置 LLM_API_KEY 后可用：相关性 0-10 精排 + 摘要中译">LLM 精排</button></div>
     </div>
-    <div class="hint">
+    <details class="hint"><summary>检索范围与数据来源</summary>
       期刊与会议数据来自 OpenAlex（Nature、IEEE、Springer、ACM 等出版社正式发表论文）；arXiv 为预印本。
       "仅顶刊顶会"内置 AI / 机器学习 / 视觉 / NLP / 机器人方向清单（TPAMI、IJCV、NeurIPS、CVPR、T-RO、IJRR、Science Robotics、ICRA、IROS 等）。
       引用与 venue 数据来自 Semantic Scholar，限流时自动切换 OpenAlex。按 Enter 检索。
-    </div>
+    </details>
   </div>
 
   <div class="toolbar">
@@ -289,8 +341,8 @@
       <option value="impact">按影响力分排序</option>
       <option value="date">按发表时间排序</option>
     </select>
-    <button class="btn-ghost" id="csv" style="display:none">⬇ 导出 CSV</button>
-    <button class="btn-ghost" id="md" style="display:none">⬇ 导出 Markdown</button>
+    <button class="btn-ghost" id="csv" style="display:none">导出 CSV</button>
+    <button class="btn-ghost" id="md" style="display:none">导出 Markdown</button>
     <button class="btn-ghost" id="survey">生成综述（前 6 篇）</button>
   </div>
 
@@ -307,7 +359,7 @@
   <div class="overlay" id="llm-overlay">
     <div class="modal" style="position:relative;width:min(560px,94vw)">
       <button class="close" id="llm-close">✕</button>
-      <h2 style="padding-right:0">✨ LLM 精排设置</h2>
+      <h2 style="padding-right:0">LLM 精排设置</h2>
       <div class="form">
         <div>
           <label>API Key</label>
@@ -379,11 +431,11 @@ function bar(v, cls, max) {
     return `<div class="bar ${cls}"><i data-w="${pct}"></i></div>`;
 }
 
-function rowHtml(r, i) {
+function rowHtml(r, i, relMax) {
     const cite = r.citations == null ? "—" : r.citations.toLocaleString();
     const infl = r.influential == null ? "—" : r.influential.toLocaleString();
     const rel = (r.llm_score != null ? r.score + r.llm_score : r.score);
-    const relMax = Math.max(10, ...ROWS.map(x => (x.llm_score != null ? x.score + x.llm_score : x.score)));
+
     const venue = r.venue ? `<span class="venue">${escapeHtml(r.venue)}</span>` : "";
     const badge = r.source === "openalex"
         ? `<span class="srcbadge oa">期刊/会议</span>`
@@ -418,7 +470,8 @@ function rowHtml(r, i) {
 
 function renderRows(rows) {
     ROWS = rows;
-    list.innerHTML = rows.map(rowHtml).join("");
+    const maximum = Math.max(10, ...rows.map(r => r.score + (r.llm_score ?? 0)));
+    list.innerHTML = rows.map((row, i) => rowHtml(row, i, maximum)).join("");
     fillBars(list);
     list.querySelectorAll(".paper").forEach((el) => {
         el.onclick = (e) => {
@@ -468,7 +521,7 @@ function openModal(r) {
         <div class="cell"><div class="k">正式发表</div><div class="v" style="font-size:12.5px">${escapeHtml(r.venue || "预印本")}</div></div>
         <div class="cell"><div class="k">来源</div><div class="v" style="font-size:12.5px">${escapeHtml(r.source_label || r.source)}</div></div>
       </div>
-      ${r.matched.length ? `<div class="sec-label">命中关键词</div><div class="kw-row">${r.matched.map((k) => `<span class="kw">${escapeHtml(k)}</span>`).join("")}</div>` : ""}
+      ${r.matched?.length ? `<div class="sec-label">命中关键词</div><div class="kw-row">${r.matched.map((k) => `<span class="kw">${escapeHtml(k)}</span>`).join("")}</div>` : ""}
       ${r.llm_reason ? `<div class="sec-label">LLM 评述</div><div class="llm-note">${escapeHtml(r.llm_reason)}（相关性 ${r.llm_score}/10）</div>` : ""}
       <div class="sec-label">摘要（原文）</div>
       <div class="abstract" id="abs-en">${escapeHtml(r.abstract)}</div>

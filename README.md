@@ -4,9 +4,20 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**从发现论文到形成综述，在一个项目中完成。**
+输入研究问题，合并 arXiv 和期刊会议检索结果，按相关性筛选论文，再导出文献清单和综述。桌面端、CLI 和 MCP 共用同一套流程。
 
-Scholar Workbench 将多来源论文检索、桌面交互、引用分析、按需论文简报、PDF 图表清单、跨论文比较和中文综述整合为一条工作流。既可以通过本地桌面窗口探索研究方向，也可以通过 CLI 或 MCP 将文献调研接入自己的工具链。
+[安装与快速开始](#安装与快速开始) · [窄屏预览](docs/desktop-integrated-mobile.png) · [综述样例](docs/survey-preview.png)
+
+![用 contrastive learning 检索论文的界面，使用固定示例数据](docs/desktop-integrated.png)
+
+图中的相关性分数仅用于展示布局。缺失的引文信息显示为横线。去重保留中文等 Unicode 标题中的文字与数字，匹配 arXiv DOI 时会统一大小写并处理版本后缀。
+
+在仓库根目录的 Python 3.11+ 虚拟环境中，先体验桌面检索。检索需联网，基础功能无需模型密钥。
+
+```bash
+python -m pip install -e ".[desktop,pdf]"
+scholar-workbench desktop
+```
 
 本仓库整合了原 `arxiv-digest-agent` 与 `lit-review-agent` 的功能、测试和 Git 提交历史。**每日日报自动更新已取消**；论文简报由命令行或 GitHub Actions 手动生成。
 
@@ -103,8 +114,6 @@ scholar-workbench desktop
 # 等价入口
 scholar-workbench-desktop
 ```
-
-![桌面检索与综述界面（固定样例数据）](docs/desktop-integrated.png)
 
 桌面操作流程：
 
