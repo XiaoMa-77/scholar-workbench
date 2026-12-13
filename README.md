@@ -2,11 +2,12 @@
 
 [![Tests](https://github.com/XiaoMa-77/scholar-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/XiaoMa-77/scholar-workbench/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/XiaoMa-77/scholar-workbench)](https://github.com/XiaoMa-77/scholar-workbench/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 输入研究问题，合并 arXiv 和期刊会议检索结果，按相关性筛选论文，再导出文献清单和综述。桌面端、CLI 和 MCP 共用同一套流程。
 
-[安装与快速开始](#安装与快速开始) · [窄屏预览](docs/desktop-integrated-mobile.png) · [综述样例](docs/survey-preview.png)
+[中文](README.md) · [English](README_EN.md) · [安装与快速开始](#安装与快速开始) · [窄屏预览](docs/desktop-integrated-mobile.png) · [综述样例](docs/survey-preview.png)
 
 ![用 contrastive learning 检索论文的界面，使用固定示例数据](docs/desktop-integrated.png)
 

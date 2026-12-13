@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-13
 
+- 合并去重时保留 Unicode 标题文字与数字，统一归一化带版本号的 arXiv DOI。
+- 优化桌面端阅读顺序、窄屏检索布局与综述样例预览。
+- 新增英文文档 `README_EN.md`、`CITATION.cff` 与 Release 徽章。
 - 项目统一更名为 Scholar Workbench；仓库与安装名称为 `scholar-workbench`。
 - 更新 README、仓库链接、桌面标题与命令入口，保留全部原命令与配置兼容。
 

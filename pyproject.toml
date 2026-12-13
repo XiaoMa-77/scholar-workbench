@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scholar-workbench"
-version = "0.2.0"
+version = "0.2.1"
 description = "Research agent: desktop multi-source discovery, on-demand digests, PDF figures, comparison, surveys and MCP."
 readme = "README.md"
 license = "MIT"

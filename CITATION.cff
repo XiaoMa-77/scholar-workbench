@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Scholar Workbench: Multi-Source Academic Literature Discovery, Survey and MCP Agent"
+message: "If you use Scholar Workbench in your literature review workflow, please cite it using the metadata below."
+type: software
+authors:
+  - alias: XiaoMa-77
+    family-names: Xiaoma
+repository-code: "https://github.com/XiaoMa-77/scholar-workbench"
+url: "https://github.com/XiaoMa-77/scholar-workbench"
+license: MIT
+version: "0.2.1"
+date-released: "2026-12-13"
+keywords:
+  - literature-review
+  - arxiv
+  - openalex
+  - mcp
+  - research-tools
