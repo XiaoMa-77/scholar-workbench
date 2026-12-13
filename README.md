@@ -1,4 +1,6 @@
-# Scholar Workbench · 一体化科研文献工作台
+# Scholar Workbench
+
+**一体化科研文献工作台**
 
 [![Tests](https://github.com/XiaoMa-77/scholar-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/XiaoMa-77/scholar-workbench/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
